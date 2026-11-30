@@ -84,7 +84,7 @@ specified by `CLAMAV_HOST` and `CLAMAV_PORT` (default: `3310`) and listens on
 
    - With a clean file:
      ```shell
-     curl -i -F 'file=@/tmp/clamav-test.txt' https://my-clamav-api.osc-fr1.scalingo.io/scan
+     curl --show-headers --form 'file=@/tmp/clamav-test.txt' https://my-clamav-api.osc-fr1.scalingo.io/scan
      ```
      ```shell
      HTTP/2 200 
