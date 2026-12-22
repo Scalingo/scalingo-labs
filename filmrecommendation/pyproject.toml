@@ -16,10 +16,10 @@ dependencies = [
     "sentence-transformers",
     "transformers",
     # macOS Apple Silicon
-    "torch; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "torch==2.16.0; sys_platform == 'darwin' and platform_machine == 'arm64'",
 
     # Linux
-    "torch; sys_platform == 'linux'",
+    "torch==2.16.0; sys_platform == 'linux'",
 ]
 
 [tool.uv.sources]
