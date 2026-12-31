@@ -35,17 +35,17 @@
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let selected=null,ready=false,busy=false;
+let selected=null,accepting=false,busy=false;
 function message(text,error=false){$('notice').textContent=text;$('notice').className='notice'+(error?' error':'')}
-function controls(){$('extract').disabled=!ready||!selected||busy;$('file').disabled=busy}
+function controls(){$('extract').disabled=!accepting||!selected||busy;$('file').disabled=busy}
 async function health(){
  try{
   const response=await fetch('/health',{cache:'no-store'});
   if(!response.ok)throw Error('Health check failed');
-  const data=await response.json();ready=data.ready;
+  const data=await response.json();accepting=data.accepting_jobs;const ready=data.ready;
   $('health').className='status '+(ready?'ready':data.status==='error'?'error':'');
-  $('healthText').textContent=ready?'Model ready':data.status==='error'?'Model failed to load':'Loading model…';
- }catch{ready=false;$('health').className='status error';$('healthText').textContent='Connection unavailable'}
+  $('healthText').textContent=ready?'Model ready':data.status==='error'?'Worker unavailable':'Waiting for OCR worker…';
+ }catch{accepting=false;$('health').className='status error';$('healthText').textContent='Connection unavailable'}
  controls();
 }
 function select(file){
@@ -59,7 +59,7 @@ $('drop').addEventListener('dragover',e=>{e.preventDefault();if(!busy)$('drop').
 $('drop').addEventListener('dragleave',()=>$('drop').classList.remove('drag'));
 $('drop').addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('drag');select(e.dataTransfer.files[0])});
 $('extract').onclick=async()=>{
- if(!selected||!ready||busy)return;
+ if(!selected||!accepting||busy)return;
  busy=true;controls();$('result').value='';$('meta').textContent='';message('Submitting PDF…');
  try{
   const form=new FormData();form.append('file',selected);
@@ -75,7 +75,7 @@ $('extract').onclick=async()=>{
  finally{busy=false;controls()}
 };
 async function pollJob(jobId){
- const deadline=Date.now()+10*60*1000;
+ const deadline=Date.now()+21*60*1000;
  for(;;){
   await new Promise(r=>setTimeout(r,1500));
   if(Date.now()>deadline)throw Error('OCR is taking too long. Try a simpler PDF.');
@@ -83,6 +83,7 @@ async function pollJob(jobId){
   const data=await response.json();
   if(!response.ok)throw Error(typeof data.detail==='string'?data.detail:'Status request failed.');
   if(data.status==='done')return data;
+  message(data.status==='queued'?'Waiting in OCR queue…':'Processing PDF…');
   if(data.status==='error')throw Error(data.error||'OCR failed.');
  }
 }

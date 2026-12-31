@@ -13,6 +13,8 @@ dependencies = [
     "python-multipart",
     "Pillow",
     "pypdfium2",
+    "redis",
+    "rq",
 ]
 
 [tool.uv]
